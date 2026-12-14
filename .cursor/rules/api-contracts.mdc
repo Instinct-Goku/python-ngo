@@ -1,0 +1,18 @@
+---
+description: HTTP contract rules for routes and schemas
+globs: app/{api,schemas}/**/*.py
+alwaysApply: false
+---
+
+# API contracts
+
+Implement `docs/API_CONTRACTS.md`. Do not invent routes, fields, or status codes.
+
+- Mount business routes under `/api/v1`.
+- Reject unknown JSON fields so clients cannot send `role` or `user_id`.
+- Return money as two-decimal strings. Store and compare emails in lowercase.
+- Errors use `{ "error": { "code", "message", "details" } }`. Cross-user payments and hidden draft events are 404.
+- Register `GET /payments/my` and `GET /payments/reports/summary` before `GET /payments/{id}`.
+- Register `GET /events/upcoming` before `GET /events/{id}`.
+- List bodies use `items`, `page`, `page_size`, and `total`.
+- `password_hash` is never a response field.

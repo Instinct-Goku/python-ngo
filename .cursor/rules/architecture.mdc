@@ -1,0 +1,17 @@
+---
+description: NGO API architecture invariants for every change
+alwaysApply: true
+---
+
+# NGO Donation API
+
+Follow `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`, and `docs/schema.sql`.
+
+- Python 3.12, synchronous FastAPI, Psycopg 3 only. No ORM, no SQLAlchemy, no async database driver.
+- Business tables are only `users`, `payments`, and `events`. Do not add tables, roles, payment gateways, donation status, or refresh tokens.
+- Call flow is router → service → repository → SQL. Routers do not execute SQL. Repositories do not import FastAPI.
+- Services own write transactions. Queries use bound parameters only.
+- Registration always creates `CLIENT`. No API assigns `ADMIN`. `POST /payments` is CLIENT only and takes `user_id` from the authenticated user.
+- Amounts use `NUMERIC`, never float. Timestamps are `TIMESTAMPTZ` in UTC.
+- Never return `password_hash`. Never log passwords, tokens, or secrets.
+- Implement the current phase only. Do not pull later-phase behavior forward.

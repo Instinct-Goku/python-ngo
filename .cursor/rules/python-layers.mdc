@@ -1,0 +1,22 @@
+---
+description: Layering and SQL rules for application Python
+globs: app/**/*.py
+alwaysApply: false
+---
+
+# Python layers
+
+- Add type hints on public functions. Keep modules focused on one use case.
+- Routers validate input, call a service, and map results to HTTP. They do not open SQL.
+- Services enforce business rules and object authorization. Wrap writes in `with conn.transaction():`.
+- Repositories accept a connection and return plain data. They do not hash passwords or raise `HTTPException`.
+
+```python
+# Bad — SQL and HTTP in the same function
+cur.execute(f"SELECT * FROM users WHERE email = '{email}'")
+
+# Good — bound parameter, no HTTP types in the repository
+cur.execute("SELECT id, email FROM users WHERE email = %s", (email,))
+```
+
+- Map unique-email violations to `EMAIL_ALREADY_REGISTERED` (409) in the service or exception handler, not by parsing messages in the router.
